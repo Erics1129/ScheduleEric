@@ -1,0 +1,505 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate"/>
+  <meta http-equiv="Pragma" content="no-cache"/>
+  <meta http-equiv="Expires" content="0"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Eric's Schedule — Neon UI Pro (24h)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400..900&family=Inter:opsz,wght@14..32,400;14..32,600;14..32,700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #07090d;
+      --bg-2: #05060a;
+      --card: rgba(12, 16, 24, .55);
+      --muted: #9ad5ff;
+      --grid: #133046;
+      --accent: #00f7ff;
+      --accent-2: #00ffbd;
+      --line-color: #00f7ff;
+      --text: #eaf6ff;
+      --shadow: 0 20px 60px rgba(0, 255, 255, .06), 0 10px 30px rgba(0,0,0,.6);
+      --radius: 20px;
+      --blur: 14px;
+      --ring: rgba(0, 247, 255, .45);
+      --scan: linear-gradient(90deg, transparent, rgba(255,255,255,.08), transparent);
+      --rim-speed: 8s;
+      --scan-speed: 2.5s;
+      --shine-speed: 6s;
+      --ui-hue: 0deg;
+      --ui-sat: 110%;
+    }
+    html, body { height: 100%; }
+    body {
+      margin: 0;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, "Helvetica Neue", Arial, "Apple Color Emoji", "Segoe UI Emoji";
+      background: var(--bg);
+      color: var(--text);
+      overflow-x: hidden;
+      filter: hue-rotate(var(--ui-hue)) saturate(var(--ui-sat));
+    }
+    .bg-aurora { position: fixed; inset: -10vmax; z-index: -3; pointer-events: none;
+      background: radial-gradient(60vmax 60vmax at 10% 10%, color-mix(in srgb, var(--accent), transparent 70%), transparent 60%),
+                  radial-gradient(70vmax 70vmax at 90% -10%, color-mix(in srgb, var(--accent-2), transparent 78%), transparent 65%),
+                  radial-gradient(40vmax 40vmax at 30% 100%, color-mix(in srgb, var(--accent), transparent 80%), transparent 60%),
+                  linear-gradient(180deg, var(--bg-2), color-mix(in srgb, var(--bg), #000 10%));
+      filter: blur(42px) saturate(120%);
+      animation: float 28s ease-in-out infinite alternate; }
+    @keyframes float { to { transform: translate3d(2vw, -1.5vh, 0) scale(1.03); } }
+    .bg-grid { position: fixed; inset: 0; z-index: -2; pointer-events: none;
+      background-image: linear-gradient(transparent 31px, color-mix(in srgb, var(--grid), transparent 40%) 32px),
+                        linear-gradient(90deg, transparent 31px, color-mix(in srgb, var(--grid), transparent 40%) 32px);
+      background-size: 32px 32px, 32px 32px; mask-image: radial-gradient(80% 80% at 50% 50%, #000 40%, transparent 100%); opacity: .55; }
+    .bg-dots { position: fixed; inset: 0; z-index: -1; pointer-events: none;
+      background: radial-gradient(circle at var(--mx,50%) var(--my,50%), color-mix(in srgb, var(--line-color), transparent 85%), transparent 30%);
+      transition: background .06s linear; mix-blend-mode: screen; }
+    .wrap { max-width: 1200px; margin: 28px auto 80px; padding: 0 16px; }
+    header { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin-bottom: 14px; }
+    .title { display: flex; gap: 12px; align-items: center; font-family: Orbitron, Inter, ui-sans-serif, system-ui; letter-spacing: .5px; }
+    .title .glyph { filter: drop-shadow(0 0 10px color-mix(in srgb, var(--accent), transparent 75%)); font-size: 22px; }
+    .title input { font: inherit; font-weight: 800; font-size: clamp(18px, 3vw, 26px);
+      background: linear-gradient(180deg, color-mix(in srgb, var(--card), var(--bg) 30%), transparent 70%);
+      border: 1px solid color-mix(in srgb, var(--grid), var(--card) 50%); color: var(--text);
+      outline: none; padding: 10px 12px; border-radius: 14px;
+      transition: box-shadow .2s ease, background .2s ease, border-color .2s ease;
+      box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent), transparent 85%); }
+    .title input:focus { box-shadow: 0 0 0 3px var(--ring), inset 0 0 0 1px color-mix(in srgb, var(--accent), transparent 70%);
+      border-color: color-mix(in srgb, var(--accent), var(--grid) 70%); }
+    .toolbar { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+    .select, button, .btn, .chip, .control {
+      appearance: none; border: 1px solid color-mix(in srgb, var(--grid), var(--card) 50%);
+      background: linear-gradient(180deg, color-mix(in srgb, var(--card), var(--bg) 8%), color-mix(in srgb, var(--card), #000 6%));
+      color: var(--text); padding: 10px 14px; border-radius: 14px; cursor: pointer;
+      box-shadow: var(--shadow);
+      transition: transform .05s ease, background .2s ease, border-color .2s ease, box-shadow .2s ease, filter .2s ease;
+      font-weight: 600; position: relative; overflow: hidden; }
+    button:hover, .control:hover { transform: translateY(-1px) scale(1.01);
+      background: color-mix(in srgb, var(--card), var(--bg) 4%);
+      filter: drop-shadow(0 0 8px color-mix(in srgb, var(--accent), transparent 70%)); }
+    button:active, .control:active { transform: translateY(0) scale(.99); }
+    .control { display:flex; align-items:center; gap:10px; }
+    .control label { font-size: 12px; opacity:.7; }
+    .control input[type="color"] { width:28px; height:28px; border:none; background:transparent; padding:0; border-radius:8px; cursor:pointer; }
+    .control input[type="range"] { width: 140px; }
+    .chip { font-size: 13px; padding: 8px 12px; color: color-mix(in srgb, var(--muted), var(--text) 20%); }
+    .chip .dot { width:8px; height:8px; border-radius:50%; display:inline-block; margin-right:8px; background: var(--accent); box-shadow: 0 0 12px color-mix(in srgb, var(--accent), transparent 50%); }
+    .is-active { border-color: color-mix(in srgb, var(--accent), var(--grid) 20%);
+      box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent), transparent 65%), 0 0 22px color-mix(in srgb, var(--accent), transparent 70%), var(--shadow);
+      filter: drop-shadow(0 0 10px color-mix(in srgb, var(--accent), transparent 55%)); }
+    .planner-card { position: relative; background: var(--card); border: 1px solid color-mix(in srgb, var(--grid), var(--card) 60%); border-radius: var(--radius);
+      box-shadow: var(--shadow); overflow: hidden; backdrop-filter: saturate(130%) blur(var(--blur)); isolation: isolate;
+      transform-style: preserve-3d; transition: transform .15s ease; }
+    .planner-card::before { content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none;
+      background: conic-gradient(from 0deg, color-mix(in srgb, var(--accent), transparent 50%), transparent 20%, transparent 60%, color-mix(in srgb, var(--accent-2), transparent 50%) 80%, transparent);
+      -webkit-mask: linear-gradient(#000, #000) content-box, linear-gradient(#000, #000);
+      -webkit-mask-composite: xor; mask-composite: exclude; padding: 1px; opacity: .6; filter: blur(1px) saturate(120%);
+      animation: sweep var(--rim-speed) linear infinite; }
+    @keyframes sweep { to { transform: rotate(360deg); } }
+    .planner-card:hover { transform: perspective(1200px) rotateX(var(--tx, 0deg)) rotateY(var(--ty, 0deg)); }
+    .scanner { position: absolute; inset: 0; pointer-events: none; opacity: .0; mix-blend-mode: screen;
+      background: var(--scan); background-size: 200% 100%; animation: scan var(--scan-speed) ease-in-out infinite; }
+    .planner-card:hover .scanner { opacity: .25; }
+    @keyframes scan { 0%,100%{ background-position: 200% 0; } 50%{ background-position: -200% 0; } }
+    .planner-wrap { overflow: auto; }
+    table { width: 100%; border-collapse: separate; border-spacing: 0; min-width: 960px; }
+    thead th { position: sticky; top: 0; z-index: 3; background: color-mix(in srgb, var(--card), var(--bg) 8%);
+      font-weight: 800; text-align: center; padding: 16px 10px; border-bottom: 1px solid var(--grid);
+      backdrop-filter: saturate(130%) blur(8px);
+      font-family: Orbitron, Inter, ui-sans-serif; letter-spacing: .5px; text-transform: uppercase; font-size: 12px; overflow: hidden; }
+    thead th::after{ content: ""; position: absolute; inset: 0; background: linear-gradient(120deg, transparent, color-mix(in srgb, var(--line-color), transparent 90%), transparent);
+      transform: translateX(-100%); animation: headerShine var(--shine-speed) linear infinite; }
+    @keyframes headerShine { 60% { transform: translateX(200%); } to { transform: translateX(200%); } }
+    tbody th.row-header { position: sticky; left: 0; z-index: 2; background: color-mix(in srgb, var(--card), var(--bg) 8%);
+      text-align: right; padding: 12px 10px; border-right: 1px solid var(--grid); width: 120px; white-space: nowrap; font-weight: 700; color: var(--muted);
+      backdrop-filter: saturate(130%) blur(6px); }
+    th.corner { position: sticky; top:0; left:0; z-index:4; background: color-mix(in srgb, var(--card), var(--bg) 8%); border-bottom: 1px solid var(--grid); border-right: 1px solid var(--grid); }
+    td { border-right: 1px solid var(--grid); border-bottom: 1px solid var(--grid); }
+    .cell { min-height: 86px; padding: 10px 10px; outline: none; line-height: 1.35; font-size: 14px; color: var(--text);
+      background: linear-gradient(180deg, color-mix(in srgb, var(--card), var(--bg) 6%), color-mix(in srgb, var(--card), #000 2%));
+      caret-color: var(--accent); transition: background .15s ease, box-shadow .15s ease, transform .08s ease; position: relative; overflow: hidden; }
+    .cell::after{ content:""; position:absolute; inset:-1px; opacity:0; pointer-events:none;
+      background: radial-gradient(300px 140px at var(--mx,50%) var(--my,50%), color-mix(in srgb, var(--accent), transparent 75%), transparent 60%); transition: opacity .15s ease; }
+    .cell:hover { background: color-mix(in srgb, var(--card), var(--bg) 12%); transform: translateZ(1px); }
+    .cell:hover::after{ opacity:.9; }
+    .cell:focus { box-shadow: inset 0 0 0 2px var(--accent), 0 0 0 3px var(--ring), 0 0 24px color-mix(in srgb, var(--accent), transparent 75%);
+      border-radius: 12px; background: color-mix(in srgb, var(--card), var(--bg) 18%); }
+    .cell.typing { animation: typePulse .35s ease; }
+    @keyframes typePulse { 0%{ box-shadow: inset 0 0 0 2px var(--accent); } 100%{ box-shadow: inset 0 0 0 2px transparent; } }
+    .spark { position:absolute; width:6px; height:6px; border-radius:50%; background: var(--line-color); box-shadow: 0 0 10px color-mix(in srgb, var(--line-color), transparent 40%);
+      opacity:.9; transform: translate(-50%,-50%) scale(1); animation: spark .6s ease-out forwards; pointer-events:none; }
+    @keyframes spark { to { transform: translate(-50%,-110%) scale(.3); opacity:0; filter: blur(1px); } }
+    .ripple { position:absolute; border-radius:999px; transform:translate(-50%, -50%) scale(0); width:8px; height:8px; pointer-events:none; background: var(--accent);
+      box-shadow: 0 0 18px color-mix(in srgb, var(--accent), transparent 50%); animation: ripple .6s ease-out forwards; }
+    @keyframes ripple { to { transform:translate(-50%, -50%) scale(22); opacity:0; } }
+    body.locked .cell { cursor: default; }
+    body.locked .cell:focus { box-shadow: none; }
+    body.locked .cell[contenteditable="false"] { user-select: text; }
+    .lock-indicator { font-size: 12px; opacity:.75; }
+    @media print { .bg-aurora, .bg-grid, .bg-dots, header .toolbar, .legend, .footer-note, .scanner { display: none !important; }
+      .planner-card { box-shadow: none; } body { background: #fff; color: #000; filter: none; }
+      thead th, tbody th.row-header, th.corner { backdrop-filter: none; } }
+  </style>
+</head>
+<body data-theme="neon">
+  <div class="bg-aurora" aria-hidden="true"></div>
+  <div class="bg-grid" aria-hidden="true"></div>
+  <div class="bg-dots" aria-hidden="true"></div>
+
+  <div class="wrap">
+    <header>
+      <div class="title">
+        <span class="glyph" aria-hidden>🌌</span>
+        <input id="title" value="EricSchedule — Neon Mode (24h)" aria-label="Planner title" />
+        <span class="chip"><span class="dot" aria-hidden></span> Live autosave</span>
+        <span id="lock-indicator" class="lock-indicator" aria-live="polite"></span>
+      </div>
+      <div class="toolbar">
+        <button id="firstSchedule" title="Quick fill your first schedule">1stSchedule</button>
+        <button id="lock" title="Toggle Presentation Mode">Lock (Presentation)</button>
+        <button id="clear" title="Clear all cells">Clear All</button>
+        <button id="export" title="Export a JSON backup">Export JSON</button>
+        <button id="import" title="Import from a JSON file">Import JSON</button>
+        <button id="print" title="Print or save as PDF">Print</button>
+        <button id="refresh" title="Hard refresh (cache-bust)">Refresh</button>
+
+        <label class="control" title="Accent (glow) color"><label>Accent</label><input id="accent" type="color" value="#00f7ff" /></label>
+        <label class="control" title="Neon line color (scanner / header shine)"><label>Lines</label><input id="linecolor" type="color" value="#00f7ff" /></label>
+        <label class="control" title="Line speed (seconds)"><label>Line Speed</label><input id="linespeed" type="range" min="1" max="12" step="0.1" value="2.5" /></label>
+        <label class="control" title="Rim sweep speed (seconds)"><label>Rim Speed</label><input id="rimspeed" type="range" min="4" max="20" step="0.5" value="8" /></label>
+        <label class="control" title="UI hue shift (full site color)"><label>UI Hue</label><input id="uihue" type="range" min="0" max="360" step="1" value="0" /></label>
+        <label class="control" title="UI saturation"><label>UI Sat</label><input id="uisat" type="range" min="60" max="160" step="1" value="110" /></label>
+
+        <input id="file" type="file" accept="application/json" hidden />
+      </div>
+    </header>
+
+    <div class="planner-card" id="card">
+      <div class="scanner"></div>
+      <div class="legend">
+        <span>Tip: Type in any cell — autosaves. Hover for glow, click for ripple, typing spawns sparks. Toggle <b>Lock</b> for presentation.</span>
+        <span>Shortcuts → <span class="kbd">Ctrl/Cmd + E</span> export • <span class="kbd">Ctrl/Cmd + I</span> import • <span class="kbd">Ctrl/Cmd + P</span> print • <span class="kbd">R</span> refresh</span>
+      </div>
+      <div class="planner-wrap">
+        <table id="grid" aria-label="Weekly planner grid"></table>
+      </div>
+    </div>
+    <div class="footer-note">Layout: Monday → Sunday across the top; 24‑hour time down the left (00:00 → 23:00). Title is editable.</div>
+  </div>
+
+  <script>
+    (function(){
+      'use strict';
+      const APP_VERSION = 'v2025-08-29.2';
+
+      const STORAGE_KEY = 'weekly_planner_v24h_data';
+      const TITLE_KEY   = 'weekly_planner_title_v2';
+      const THEME_KEY   = 'weekly_planner_theme_v3';
+      const ACCENT_KEY  = 'weekly_planner_accent_v2';
+      const LOCK_KEY    = 'weekly_planner_locked_v1';
+      const LINE_KEY    = 'weekly_planner_linecolor_v1';
+      const SPEED_KEY   = 'weekly_planner_linespeed_v1';
+      const RIMSPD_KEY  = 'weekly_planner_rimspeed_v1';
+      const HUE_KEY     = 'weekly_planner_uihue_v1';
+      const SAT_KEY     = 'weekly_planner_uisat_v1';
+
+      const days  = ['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'];
+      const hours = Array.from({length: 24}, (_,i)=>i);
+      const z = n => String(n).padStart(2,'0');
+      const hourLabel = h => `${z(h)}:00`;
+
+      const FIRST_SCHEDULE = {
+        Monday: [],
+        Tuesday: [
+          { time: 9,  text: 'CS 1110 — Lecture (9:05–9:55) • Uris Hall G01' },
+          { time: 10, text: 'MATH 1920 — Discussion (10:10–11:00) • Snee Hall GS 1146' },
+          { time: 11, text: 'PHYS 1112 — Discussion (11:15–12:05) • Clark Hall 294H' },
+          { time: 12, text: 'PHYS 1112 — Lecture (12:20–1:10) • Rockefeller 201' },
+          { time: 14, text: 'PHYS 1012 — Section (2:30–4:25) • Clark Hall 294E' }
+        ],
+        Wednesday: [
+          { time: 9,  text: 'CS 1110 — Discussion (9:05–9:55) • Phillips 318' },
+          { time: 10, text: 'ENGL 1160 — Seminar (10:10–11:00) • Rockefeller 187' },
+          { time: 11, text: 'MATH 1920 — Lecture (11:15–12:05) • Malott 228' },
+          { time: 12, text: 'PHYS 1112 — Lecture (12:20–1:10) • Rockefeller 201' }
+        ],
+        Thursday: [
+          { time: 8,  text: 'ENGRG 1050 — Seminar (8:00–8:50) • Upson 152' },
+          { time: 9,  text: 'CS 1110 — Lecture (9:05–9:55) • Uris Hall G01' },
+          { time: 10, text: 'ENGL 1160 — Seminar (10:10–11:00) • Rockefeller 187' },
+          { time: 11, text: 'MATH 1920 — Lecture (11:15–12:05) • Malott 228' },
+          { time: 12, text: 'PHYS 1112 — Lecture (12:20–1:10) • Rockefeller 201' },
+          { time: 13, text: 'PHYS 1110 — Lecture (1:25–2:15) • Rockefeller 201' },
+          { time: 14, text: 'PHYS 1110 — Laboratory (2:30–4:25) • Rockefeller B30' }
+        ],
+        Friday: [
+          { time: 9,  text: 'CS 1110 — Discussion (9:05–9:55) • Phillips 318' },
+          { time: 10, text: 'ENGL 1160 — Seminar (10:10–11:00) • Rockefeller 187' },
+          { time: 11, text: 'MATH 1920 — Lecture (11:15–12:05) • Malott 228' },
+          { time: 12, text: 'PHYS 1112 — Lecture (12:20–1:10) • Rockefeller 201' }
+        ],
+        Saturday: [],
+        Sunday: []
+      };
+
+      let state = {
+        data: {},
+        theme: localStorage.getItem(THEME_KEY) || (document.body.getAttribute('data-theme') || 'neon'),
+        accent: localStorage.getItem(ACCENT_KEY) || '#00f7ff',
+        locked: localStorage.getItem(LOCK_KEY) === '1',
+        lineColor: localStorage.getItem(LINE_KEY) || '#00f7ff',
+        lineSpeed: parseFloat(localStorage.getItem(SPEED_KEY) || '2.5'),
+        rimSpeed: parseFloat(localStorage.getItem(RIMSPD_KEY) || '8'),
+        uiHue: parseInt(localStorage.getItem(HUE_KEY) || '0', 10),
+        uiSat: parseInt(localStorage.getItem(SAT_KEY) || '110', 10),
+      };
+
+      const grid        = document.getElementById('grid');
+      const titleInput  = document.getElementById('title');
+      const clearBtn    = document.getElementById('clear');
+      const exportBtn   = document.getElementById('export');
+      const importBtn   = document.getElementById('import');
+      const fileInput   = document.getElementById('file');
+      const printBtn    = document.getElementById('print');
+      const refreshBtn  = document.getElementById('refresh');
+      const accentInput = document.getElementById('accent');
+      const lockBtn     = document.getElementById('lock');
+      const lockIndicator = document.getElementById('lock-indicator');
+      const card        = document.getElementById('card');
+      const dotsBg      = document.querySelector('.bg-dots');
+      const linePicker  = document.getElementById('linecolor');
+      const lineSpeed   = document.getElementById('linespeed');
+      const rimSpeed    = document.getElementById('rimspeed');
+      const uiHue       = document.getElementById('uihue');
+      const uiSat       = document.getElementById('uisat');
+      const firstBtn    = document.getElementById('firstSchedule');
+
+      try { state.data = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}') || {}; } catch(e) { state.data = {}; }
+      if (Object.keys(state.data).length === 0) {
+        try {
+          const oldHalf = JSON.parse(localStorage.getItem('weekly_planner_halfday_v1') || '{}') || {};
+          const old24 = JSON.parse(localStorage.getItem('weekly_planner_v24h_data_old') || '{}') || {};
+          const merged = Object.assign({}, old24, oldHalf);
+          if (Object.keys(merged).length) {
+            state.data = merged;
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(state.data));
+          }
+        } catch(_) {}
+      }
+      const savedTitle = localStorage.getItem(TITLE_KEY); if (savedTitle) titleInput.value = savedTitle;
+
+      applyAccent(state.accent);
+      setCSS('--line-color', state.lineColor);
+      setCSS('--scan-speed', state.lineSpeed + 's');
+      setCSS('--rim-speed', state.rimSpeed + 's');
+      setCSS('--shine-speed', Math.max(3, state.rimSpeed - 2) + 's');
+      setCSS('--ui-hue', state.uiHue + 'deg');
+      setCSS('--ui-sat', state.uiSat + '%');
+
+      accentInput.value = state.accent;
+      linePicker.value = state.lineColor;
+      lineSpeed.value = String(state.lineSpeed);
+      rimSpeed.value = String(state.rimSpeed);
+      uiHue.value = String(state.uiHue);
+      uiSat.value = String(state.uiSat);
+
+      function keyOf(dayIdx, hourIdx){ return `d${dayIdx}_h${hourIdx}`; }
+      function makeCell(dayIdx, hourIdx){
+        const td = document.createElement('td');
+        const k = keyOf(dayIdx, hourIdx);
+        const div = document.createElement('div');
+        div.className = 'cell';
+        div.contentEditable = state.locked ? 'false' : 'true';
+        div.dataset.key = k;
+        div.setAttribute('data-ph', 'Type…');
+        if (state.data[k]) div.textContent = state.data[k];
+
+        div.addEventListener('input', debounce(()=>{
+          if (state.locked) return;
+          state.data[k] = div.textContent.trim();
+          persist();
+          div.classList.add('typing');
+          spawnSparks(div, 3);
+          setTimeout(()=>div.classList.remove('typing'), 240);
+        }, 100));
+
+        div.addEventListener('mousemove', (e)=>{
+          const r = div.getBoundingClientRect();
+          div.style.setProperty('--mx', ((e.clientX - r.left)/r.width*100) + '%');
+          div.style.setProperty('--my', ((e.clientY - r.top)/r.height*100) + '%');
+        });
+
+        div.addEventListener('mousedown', (e)=>{
+          const r = div.getBoundingClientRect();
+          makeRipple(div, e.clientX - r.left, e.clientY - r.top);
+        });
+
+        td.appendChild(div);
+        return td;
+      }
+      function buildTable(){
+        grid.innerHTML = '';
+        const thead = document.createElement('thead');
+        const tbody = document.createElement('tbody');
+        const hr = document.createElement('tr');
+        const corner = document.createElement('th');
+        corner.className = 'corner'; corner.textContent = 'Time';
+        hr.appendChild(corner);
+        days.forEach(d=>{ const th = document.createElement('th'); th.textContent = d; hr.appendChild(th); });
+        thead.appendChild(hr);
+
+        hours.forEach((h,hIdx)=>{
+          const tr = document.createElement('tr');
+          const th = document.createElement('th'); th.className='row-header'; th.textContent = hourLabel(h); tr.appendChild(th);
+          days.forEach((_,dIdx)=>{ tr.appendChild(makeCell(dIdx,hIdx)); });
+          tbody.appendChild(tr);
+        });
+
+        grid.appendChild(thead);
+        grid.appendChild(tbody);
+      }
+
+      function persist(){ try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state.data)); } catch(e){} }
+      function setCSS(v, val){ document.documentElement.style.setProperty(v, val); }
+      function applyAccent(color){
+        setCSS('--accent', color); setCSS('--accent-2', color);
+        try { setCSS('--ring', hexToRgba(color, 0.35)); } catch(_){}
+      }
+
+      clearBtn.addEventListener('click', ()=>{
+        if (state.locked) { alert('Unlock to modify content.'); return; }
+        if (!confirm('Clear all entries? This cannot be undone unless you exported a backup.')) return;
+        state.data = {}; persist(); buildTable();
+      });
+      exportBtn.addEventListener('click', ()=>{
+        const payload = { version: 6, appVersion: APP_VERSION, title: titleInput.value || 'EricSchedule',
+          theme: state.theme, data: state.data, accent: state.accent, lineColor: state.lineColor,
+          lineSpeed: state.lineSpeed, rimSpeed: state.rimSpeed, uiHue: state.uiHue, uiSat: state.uiSat, format: '24h' };
+        const blob = new Blob([JSON.stringify(payload,null,2)], {type: 'application/json'});
+        const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'EricSchedule-backup.json';
+        document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(a.href), 2000);
+      });
+      importBtn.addEventListener('click', ()=> fileInput.click());
+      fileInput.addEventListener('change', async () => {
+        const file = fileInput.files && fileInput.files[0]; if (!file) return;
+        try {
+          const text = await file.text();
+          const parsed = JSON.parse(text);
+          if (!parsed || typeof parsed !== 'object' || !parsed.data) throw new Error('Invalid file');
+          state.data = parsed.data || {};
+          if (parsed.title) { titleInput.value = parsed.title; localStorage.setItem(TITLE_KEY, parsed.title); }
+          if (parsed.accent){ state.accent = parsed.accent; localStorage.setItem(ACCENT_KEY, state.accent); applyAccent(state.accent); accentInput.value = state.accent; }
+          if (parsed.lineColor){ state.lineColor = parsed.lineColor; localStorage.setItem(LINE_KEY, state.lineColor); setCSS('--line-color', state.lineColor); linePicker.value = state.lineColor; }
+          if (parsed.lineSpeed){ state.lineSpeed = parsed.lineSpeed; localStorage.setItem(SPEED_KEY, String(state.lineSpeed)); setCSS('--scan-speed', state.lineSpeed + 's'); lineSpeed.value = String(state.lineSpeed); }
+          if (parsed.rimSpeed){ state.rimSpeed = parsed.rimSpeed; localStorage.setItem(RIMSPD_KEY, String(state.rimSpeed)); setCSS('--rim-speed', state.rimSpeed + 's'); setCSS('--shine-speed', Math.max(3, state.rimSpeed - 2) + 's'); rimSpeed.value = String(state.rimSpeed); }
+          if (parsed.uiHue !== undefined){ state.uiHue = parsed.uiHue; localStorage.setItem(HUE_KEY, String(state.uiHue)); setCSS('--ui-hue', state.uiHue + 'deg'); uiHue.value = String(state.uiHue); }
+          if (parsed.uiSat !== undefined){ state.uiSat = parsed.uiSat; localStorage.setItem(SAT_KEY, String(state.uiSat)); setCSS('--ui-sat', state.uiSat + '%'); uiSat.value = String(state.uiSat); }
+          persist(); buildTable(); alert('Import successful.');
+        } catch(err){ alert('Import failed: ' + (err.message || err)); }
+        fileInput.value = '';
+      });
+      printBtn.addEventListener('click', ()=> window.print());
+      refreshBtn.addEventListener('click', hardRefresh);
+      titleInput.addEventListener('input', debounce(()=>{ localStorage.setItem(TITLE_KEY, titleInput.value); }, 250));
+
+      function applyLockUI(){
+        document.body.classList.toggle('locked', state.locked);
+        lockBtn.textContent = state.locked ? 'Unlock (Edit)' : 'Lock (Presentation)';
+        lockIndicator.textContent = state.locked ? '🔒 Presentation mode' : '';
+        lockBtn.classList.toggle('is-active', state.locked);
+        grid.querySelectorAll('.cell').forEach(cell=> cell.setAttribute('contenteditable', state.locked ? 'false' : 'true'));
+      }
+      lockBtn.addEventListener('click', ()=>{
+        state.locked = !state.locked; localStorage.setItem(LOCK_KEY, state.locked ? '1' : '0'); applyLockUI();
+      });
+      applyLockUI();
+
+      accentInput.addEventListener('input', ()=>{
+        state.accent = accentInput.value; localStorage.setItem(ACCENT_KEY, state.accent); applyAccent(state.accent);
+        pulseActive(accentInput.closest('.control'));
+      });
+      linePicker.addEventListener('input', ()=>{
+        state.lineColor = linePicker.value; localStorage.setItem(LINE_KEY, state.lineColor); setCSS('--line-color', state.lineColor);
+        pulseActive(linePicker.closest('.control'));
+      });
+      lineSpeed.addEventListener('input', ()=>{
+        state.lineSpeed = parseFloat(lineSpeed.value); localStorage.setItem(SPEED_KEY, String(state.lineSpeed)); setCSS('--scan-speed', state.lineSpeed + 's');
+        pulseActive(lineSpeed.closest('.control'));
+      });
+      rimSpeed.addEventListener('input', ()=>{
+        state.rimSpeed = parseFloat(rimSpeed.value); localStorage.setItem(RIMSPD_KEY, String(state.rimSpeed)); setCSS('--rim-speed', state.rimSpeed + 's'); setCSS('--shine-speed', Math.max(3, state.rimSpeed - 2) + 's');
+        pulseActive(rimSpeed.closest('.control'));
+      });
+      uiHue.addEventListener('input', ()=>{
+        state.uiHue = parseInt(uiHue.value, 10); localStorage.setItem(HUE_KEY, String(state.uiHue)); setCSS('--ui-hue', state.uiHue + 'deg');
+        pulseActive(uiHue.closest('.control'));
+      });
+      uiSat.addEventListener('input', ()=>{
+        state.uiSat = parseInt(uiSat.value, 10); localStorage.setItem(SAT_KEY, String(state.uiSat)); setCSS('--ui-sat', state.uiSat + '%');
+        pulseActive(uiSat.closest('.control'));
+      });
+
+      firstBtn.addEventListener('click', ()=>{
+        if (state.locked) { alert('Unlock to fill your schedule.'); return; }
+        const confirmFill = confirm('Fill 1stSchedule into the grid? Existing cell content will be kept; new items will append.');
+        if (!confirmFill) return;
+        const byDayIndex = (d)=> days.indexOf(d);
+        Object.entries(FIRST_SCHEDULE).forEach(([day, entries])=>{
+          const dIdx = byDayIndex(day);
+          if (dIdx === -1) return;
+          entries.forEach(({time, text})=>{
+            const key = keyOf(dIdx, Math.min(23, Math.max(0, time|0)));
+            const current = (state.data[key] || '').trim();
+            const line = text;
+            state.data[key] = current ? (current + '\n' + line) : line;
+          });
+        });
+        persist(); buildTable();
+        buttonGlow(firstBtn);
+      });
+
+      window.addEventListener('keydown', (e)=>{
+        const mod = e.metaKey || e.ctrlKey;
+        if (mod && e.key.toLowerCase()==='e'){ e.preventDefault(); exportBtn.click(); return; }
+        if (mod && e.key.toLowerCase()==='i'){ e.preventDefault(); importBtn.click(); return; }
+        if (mod && e.key.toLowerCase()==='p'){ e.preventDefault(); printBtn.click(); return; }
+        if (!mod && e.key.toLowerCase()==='r'){ e.preventDefault(); hardRefresh(); }
+      });
+
+      card.addEventListener('mousemove', (e)=>{
+        const r = card.getBoundingClientRect();
+        const dx = (e.clientX - (r.left + r.width/2)) / r.width;
+        const dy = (e.clientY - (r.top + r.height/2)) / r.height;
+        card.style.setProperty('--ty', (dx * 3) + 'deg');
+        card.style.setProperty('--tx', (-dy * 3) + 'deg');
+        dotsBg.style.setProperty('--mx', (e.clientX / window.innerWidth * 100) + '%');
+        dotsBg.style.setProperty('--my', (e.clientY / window.innerHeight * 100) + '%');
+      });
+      card.addEventListener('mouseleave', ()=>{
+        card.style.setProperty('--ty', '0deg');
+        card.style.setProperty('--tx', '0deg');
+      });
+
+      document.querySelectorAll('button, .control').forEach(el=>{
+        el.addEventListener('mousedown', (e)=>{
+          const r = el.getBoundingClientRect();
+          makeRipple(el, e.clientX - r.left, e.clientY - r.top);
+        });
+      });
+
+      function debounce(fn, wait){ let t; return (...args)=>{ clearTimeout(t); t = setTimeout(()=>fn.apply(null,args), wait); }; }
+      function hexToRgba(hex, a){ let c = hex.replace('#',''); if (c.length===3){ c = c.split('').map(x=>x+x).join(''); }
+        const num = parseInt(c, 16); const r=(num>>16)&255, g=(num>>8)&255, b=num&255; return `rgba(${r}, ${g}, ${b}, ${a})`; }
+      function makeRipple(target, x, y){ const span = document.createElement('span'); span.className = 'ripple'; span.style.left = x + 'px'; span.style.top = y + 'px'; target.appendChild(span); setTimeout(()=> span.remove(), 620); }
+      function spawnSparks(el, n){ const r = el.getBoundingClientRect(); for (let i=0;i<n;i++){ const sx = Math.random() * r.width; const sy = (Math.random() * 0.6 + 0.1) * r.height; const s = document.createElement('span'); s.className = 'spark'; s.style.left = sx + 'px'; s.style.top = sy + 'px'; el.appendChild(s); setTimeout(()=> s.remove(), 650); } }
+      function pulseActive(ctrl){ if (!ctrl) return; ctrl.classList.add('is-active'); setTimeout(()=>ctrl.classList.remove('is-active'), 800); }
+      function buttonGlow(btn){ btn.classList.add('is-active'); setTimeout(()=>btn.classList.remove('is-active'), 2000); }
+      function hardRefresh(){ const url = new URL(window.location.href); url.searchParams.set('v', APP_VERSION + '.' + Date.now()); window.location.replace(url.toString()); }
+
+      buildTable();
+    })();
+  </script>
+</body>
+</html>
